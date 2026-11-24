@@ -81,19 +81,49 @@ object Similitud {
   // PARTE B (Persona B)
   // ---------------------------------------------------------------------------
 
-  def parejas(n: Int): Vector[Pareja] = ???
+  def parejas(n: Int): Vector[Pareja] = {
+    for {
+      i <- Vector.range(0, n)
+      j <- Vector.range(i + 1, n)
+    } yield (i, j)
+  }
 
-  def similitudes(hs: Vector[Huella], ps: Vector[Pareja]): Vector[Medicion] = ???
+  def similitudes(hs: Vector[Huella], ps: Vector[Pareja]): Vector[Medicion] = {
+    ps.map { case (i, j) => (i, j, jaccard(hs(i), hs(j))) }
+  }
 
-  def indiceInvertido(hs: Vector[Huella]): Indice = ???
+  def indiceInvertido(hs: Vector[Huella]): Indice = {
+    hs.zipWithIndex.foldLeft(Map[Fragmento, Set[Int]]()) {
+      case (acc, (h, i)) =>
+        h.foldLeft(acc)((m, g) => m.updated(g, m.getOrElse(g, Set[Int]()) + i))
+    }
+  }
 
-  def parejasCandidatas(idx: Indice): Vector[Pareja] = ???
+  def parejasCandidatas(idx: Indice): Vector[Pareja] = {
+    idx.values.toVector.flatMap { s =>
+      val v = s.toVector
+      for {
+        i <- v
+        j <- v
+        if i < j
+      } yield (i, j)
+    }.distinct.sorted
+  }
 
-  def ranking(ss: Vector[Medicion], umbral: Double, p: Int): Vector[Medicion] = ???
+  def ranking(ss: Vector[Medicion], umbral: Double, p: Int): Vector[Medicion] = {
+    ss.filter(m => m._3 >= umbral)
+      .sortBy(m => (-m._3, m._1, m._2))
+      .take(p)
+  }
 
   def detectarDirecto(c: Corpus, k: Int, umbral: Double,
-                      p: Int): Vector[Medicion] = ???
+                      p: Int): Vector[Medicion] = {
+    val hs = huellas(c, k)
+    ranking(similitudes(hs, parejas(c.length)), umbral, p)
+  }
 
   def detectarConIndice(c: Corpus, k: Int, umbral: Double,
-                        p: Int): Vector[Medicion] = ???
-}
+                        p: Int): Vector[Medicion] = {
+    val hs = huellas(c, k)
+    ranking(similitudes(hs, parejasCandidatas(indiceInvertido(hs))), umbral, p)
+  }
