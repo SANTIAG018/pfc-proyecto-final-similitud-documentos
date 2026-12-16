@@ -43,7 +43,9 @@ object Similitud {
   // ---------------------------------------------------------------------------
 
   def idDoc(d: Documento): String = d._1
+
   def palabrasDoc(d: Documento): Vector[String] = d._2
+
   def largoDoc(d: Documento): Int = d._2.length
 
   // ---------------------------------------------------------------------------
@@ -127,3 +129,4 @@ object Similitud {
     val hs = huellas(c, k)
     ranking(similitudes(hs, parejasCandidatas(indiceInvertido(hs))), umbral, p)
   }
+}
