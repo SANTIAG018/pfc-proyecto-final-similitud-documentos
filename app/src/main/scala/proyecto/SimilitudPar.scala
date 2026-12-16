@@ -37,6 +37,8 @@ object SimilitudPar {
         similitudesPar(hs, izq, corte),
         similitudesPar(hs, der, corte))
       mIzq ++ mDer
+    }
+  }
 
       /**
        * Une dos índices. Cuando un fragmento está en los dos, el conjunto
