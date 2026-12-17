@@ -29,14 +29,14 @@ usa las posiciones de ese rango en `hs`") en lugar de tener que seguir una
 suma que se acumula por niveles.
 
 **Lo que resultó distinto de lo esperado.** Paralelizar no siempre acelera. La
-solución directa paralela llegó a un speedup de 6.06 con 400 documentos, pero
-la solución con índice paralela fue más lenta que la secuencial en todos los
-tamaños medidos. La causa principal está en `indiceInvertidoPar`, que tardó
-88.47 ms frente a 41.70 ms de la versión secuencial: construir las mitades a la
-vez no compensa el costo de desplazar y fusionar mapas grandes. También me
-sorprendió que, con 400 documentos, la directa paralela (113.2 ms) le ganara al
-índice paralelo (149.2 ms), aunque el índice hace unas 26 veces menos
-comparaciones. Aprendí que hay que medir cada etapa antes de decidir qué
+solución directa paralela llegó a un speedup de 6.86 con 400 documentos, pero
+la solución con índice paralela fue más lenta que la secuencial con 50, 100 y
+200 documentos, y apenas un 4 % más rápida con 400. La causa principal está en
+`indiceInvertidoPar`, que tardó 255.90 ms frente a 147.89 ms de la versión
+secuencial: construir las mitades a la vez no compensa el costo de desplazar y
+fusionar mapas grandes. También me sorprendió que, con 400 documentos, la
+directa paralela (367.6 ms) le ganara al índice paralelo (412.4 ms), aunque el
+índice hace unas 11 veces menos comparaciones. Aprendí que hay que medir cada etapa antes de decidir qué
 paralelizar. Otra cosa que hay que cuidar al argumentar es que la equivalencia
 entre las dos soluciones exige un umbral estrictamente positivo: con umbral
 cero, la directa devuelve parejas de similitud cero que el índice nunca ve.
