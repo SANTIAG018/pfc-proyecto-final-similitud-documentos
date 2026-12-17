@@ -58,13 +58,44 @@ object SimilitudPar {
        * empieza en cero, así que sus documentos quedan desplazados respecto del
        * corpus completo, y nada en los tipos lo advierte.
        */
-      def indiceInvertidoPar(hs: Vector[Huella]): Indice = ???
+      def indiceInvertidoPar(hs: Vector[Huella]): Indice = {
+        // Por debajo de este tamaño no vale la pena crear tareas.
+        val base = 16
+
+        // El índice de un trozo se construye sobre un vector que empieza en
+        // cero: hay que sumarle `desde` a cada número de documento para que
+        // quede en su posición dentro de `hs`.
+        def desplazar(idx: Indice, desde: Int): Indice =
+          idx.map { case (g, docs) => (g, docs.map(_ + desde)) }
+
+        // Índice de los documentos con posición en [desde, hasta) de `hs`,
+        // con las posiciones de `hs`. El desplazamiento se hace una sola vez,
+        // en las hojas, y por eso fusionar no tiene que corregir nada.
+        def construir(desde: Int, hasta: Int): Indice =
+          if (hasta - desde <= base)
+            desplazar(indiceInvertido(hs.slice(desde, hasta)), desde)
+          else {
+            val medio = (desde + hasta) / 2
+            val (iIzq, iDer) = parallel(construir(desde, medio),
+              construir(medio, hasta))
+            fusionar(iIzq, iDer)
+          }
+
+        construir(0, hs.length)
+      }
 
       /** La solución directa, con las huellas y las comparaciones en paralelo. */
       def detectarDirectoPar(c: Corpus, k: Int, umbral: Double, p: Int,
-                             corte: Int): Vector[Medicion] = ???
+                             corte: Int): Vector[Medicion] = {
+        val hs = huellasPar(c, k)
+        ranking(similitudesPar(hs, parejas(c.length), corte), umbral, p)
+      }
 
       /** La solución con índice, con las tres etapas en paralelo. */
       def detectarConIndicePar(c: Corpus, k: Int, umbral: Double, p: Int,
-                               corte: Int): Vector[Medicion] = ???
+                               corte: Int): Vector[Medicion] = {
+        val hs = huellasPar(c, k)
+        val idx = indiceInvertidoPar(hs)
+        ranking(similitudesPar(hs, parejasCandidatas(idx), corte), umbral, p)
+      }
     }
