@@ -49,7 +49,7 @@ object Similitud {
   def largoDoc(d: Documento): Int = d._2.length
 
   // ---------------------------------------------------------------------------
-  // PARTE A (Persona A)
+  // PARTE A (Kevin Santiago Palomino)
   // ---------------------------------------------------------------------------
 
   def normalizar(texto: String): Vector[String] = {
@@ -80,7 +80,7 @@ object Similitud {
   }
 
   // ---------------------------------------------------------------------------
-  //  Esto lo hizo juan polania solo que en su pc estaba mi cuenta de git
+  //  Parte B (Juan Manuel Polania)
   // ---------------------------------------------------------------------------
 
   def parejas(n: Int): Vector[Pareja] = {

@@ -6,8 +6,7 @@ import SimilitudPar._
 /**
  * Programa de arranque: los dos ejemplos del enunciado.
  *
- * Corre con `./gradlew run`. Mientras las funciones digan `???` falla en la
- * primera que se use, que es lo esperado al clonar.
+ * Corre con `./gradlew run`..
  */
 object App {
 
