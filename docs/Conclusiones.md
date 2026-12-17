@@ -1,4 +1,6 @@
 # Conclusiones
+
+Integrantes: Juan Manuel Polania Navarro (202477452) y Kevin Santiago Palomino Murcia (202477200).
 ## Parte A: normalizar, fragmentos, huellas, jaccard, parejas, huellasPar, similitudesPar y fusionar
 
 **Un error que los ejemplos normales no muestran.** En `similitudesPar` el caso base no puede ser solo "quedan menos de `corte` parejas". Con un `corte` de 1 o menos, un vector de una sola pareja no cumpliría esa condición y se partiría con `splitAt(0)`, que deja `(Vector(), ps)`. La mitad derecha sería igual al vector original y la función se llamaría a sí misma sin terminar nunca. Por eso agregué `ps.length < 2`: con 0 o 1 parejas no hay nada que partir. Con los ejemplos del enunciado y un `corte` razonable ese error no aparece, y solo salió al probar `corte` cero y uno a propósito. Aprendí que en una recursión en árbol no basta con tener un caso base: hay que comprobar que las dos mitades sean siempre estrictamente más chicas que el original, y esa es justo la parte que usa la demostración por inducción de `Correccion.md`. Algo parecido pasa con `fragmentos`: el enunciado fija $k \ge 1$ porque con $k = 0$ el caso base nunca se cumple y, al llegar al vector vacío, `ts.tail` lanza `empty.tail`.
@@ -29,13 +31,13 @@ usa las posiciones de ese rango en `hs`") en lugar de tener que seguir una
 suma que se acumula por niveles.
 
 **Lo que resultó distinto de lo esperado.** Paralelizar no siempre acelera. La
-solución directa paralela llegó a un speedup de 6.86 con 400 documentos, pero
+solución directa paralela llegó a un speedup de 5.72 con 200 documentos y 5.23 con 400, pero
 la solución con índice paralela fue más lenta que la secuencial con 50, 100 y
-200 documentos, y apenas un 4 % más rápida con 400. La causa principal está en
-`indiceInvertidoPar`, que tardó 255.90 ms frente a 147.89 ms de la versión
+200 documentos, y con 400 quedó prácticamente igual (1.0 %). La causa principal está en
+`indiceInvertidoPar`, que tardó 264.01 ms frente a 106.23 ms de la versión
 secuencial: construir las mitades a la vez no compensa el costo de desplazar y
 fusionar mapas grandes. También me sorprendió que, con 400 documentos, la
-directa paralela (367.6 ms) le ganara al índice paralelo (412.4 ms), aunque el
+directa paralela y el índice paralelo quedaran empatados (372.0 ms los dos), aunque el
 índice hace unas 11 veces menos comparaciones. Aprendí que hay que medir cada etapa antes de decidir qué
 paralelizar. Otra cosa que hay que cuidar al argumentar es que la equivalencia
 entre las dos soluciones exige un umbral estrictamente positivo: con umbral
