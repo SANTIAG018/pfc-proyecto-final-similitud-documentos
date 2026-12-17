@@ -80,7 +80,7 @@ object Similitud {
   }
 
   // ---------------------------------------------------------------------------
-  // PARTE B (Persona B)
+  //  Esto lo hizo juan polania solo que en su pc estaba mi cuenta de git
   // ---------------------------------------------------------------------------
 
   def parejas(n: Int): Vector[Pareja] = {
