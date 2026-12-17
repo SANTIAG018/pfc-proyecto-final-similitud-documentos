@@ -1,6 +1,7 @@
 package proyecto
 
 import java.util.Locale
+import org.scalameter._
 import Similitud._
 import SimilitudPar._
 
@@ -23,7 +24,6 @@ import SimilitudPar._
  */
 object Medicion {
 
-  val calentamiento = 5
   val tamanos: Vector[Int] = Vector(50, 100, 200, 400)
 
   def mediana(xs: Vector[Double]): Double = {
@@ -31,18 +31,13 @@ object Medicion {
     s(s.length / 2)
   }
 
-  /** Tiempo en ms de una ejecución, y un valor que usa el resultado. */
-  def unaMedicion(f: => Any): (Double, Int) = {
-    val t0 = System.nanoTime()
-    val r = f
-    val dt = (System.nanoTime() - t0) / 1e6
-    (dt, r.hashCode)
-  }
+  /** Tiempo en ms que reporta ScalaMeter, ya calentada la JVM. */
+  def unaMedicion(f: => Any): Double =
+    (withWarmer(new Warmer.Default) measure { f }).value
 
-  def medir(f: => Any, corridas: Int): Double = {
-    val _ = Vector.fill(calentamiento)(unaMedicion(f))
-    mediana(Vector.fill(corridas)(unaMedicion(f)).map(_._1))
-  }
+  /** Mediana de `corridas` mediciones de ScalaMeter. */
+  def medir(f: => Any, corridas: Int): Double =
+    mediana(Vector.fill(corridas)(unaMedicion(f)))
 
   def f1(x: Double): String = "%.1f".formatLocal(Locale.ROOT, x)
   def f2(x: Double): String = "%.2f".formatLocal(Locale.ROOT, x)
@@ -80,8 +75,8 @@ object Medicion {
     println("| Umbral / p | " + umbral + " / " + p + " |")
     println("| Núcleos de la máquina | " + nucleos + " |")
     println("| Versión de la JVM | " + System.getProperty("java.version") + " |")
-    println("| Corridas por punto | " + corridas + " (mediana), " +
-      calentamiento + " de calentamiento |")
+    println("| Mediciones por punto | " + corridas + " de ScalaMeter " +
+      "(Warmer.Default), se reporta la mediana |")
 
     println("\n## Tabla 1: directa contra directa paralela\n")
     println("| Docs `n` | Secuencial (ms) | Paralela (ms) | " +
