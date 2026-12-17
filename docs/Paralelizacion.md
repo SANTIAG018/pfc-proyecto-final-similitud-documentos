@@ -1,4 +1,55 @@
 # Informe de paralelización
+## Parte A: `huellasPar` y `similitudesPar`
+
+Este informe cubre `huellasPar` y `similitudesPar`. `indiceInvertidoPar` y los detectores son de la parte B, y se usan aquí solo como cajas negras.
+
+### A.1 Qué se paralelizó
+
+| Función | Tipo de paralelismo | Cómo reparte el trabajo |
+|---|---|---|
+| `huellasPar` | de datos | Cada documento se resume sin mirar a los demás. Se parte el corpus en dos mitades con `splitAt` y cada mitad se resume en una tarea. **Se parte una sola vez**, así que hay a lo sumo 2 trozos de trabajo, sin importar cuántos núcleos tenga la máquina. |
+| `similitudesPar` | de tareas, divide y vencerás | Se parte el vector de parejas por la mitad y las dos mitades se resuelven en paralelo con `parallel`, hasta que quedan menos de `corte` parejas, que se resuelven con `similitudes`. Los resultados se pegan en orden con `++`. |
+
+La estructura de `similitudesPar` es un árbol: las hojas tienen entre unas `corte / 2` y `corte - 1` parejas, así que el número de tareas es del orden de $\frac{n(n-1)/2}{\text{corte}}$, y su profundidad es del orden de $`\log_2\!\big(\tfrac{n(n-1)/2}{\text{corte}}\big)`$. Con un `corte` pequeño se crean muchas tareas y cada una hace poco; con uno grande se crean pocas y los núcleos se desaprovechan.
+
+**Lo que no se paraleliza, y por qué.**
+
+* `parejas`: solo genera los pares $(i, j)$ y cuesta mucho menos que compararlos. Es barato frente a calcular los Jaccard.
+* `fragmentos` y `normalizar`: `fragmentos` es una recursión lineal en la que cada llamado depende del siguiente, así que por su estructura no se reparte. Ambas trabajan sobre un solo documento, y el paralelismo está en el nivel de arriba, `huellasPar`, que reparte los documentos.
+* `jaccard` y `fusionar`: la primera es una comparación pequeña que se repite en cada pareja, y `fusionar` es un `foldLeft`, que recorre en orden.
+
+### A.2 Cómo se midió
+
+Los tiempos salen de `Medicion.scala`; las condiciones están en la sección 2 de
+la Parte B. Las cifras de esta parte son las de las tablas de ese informe.
+
+### A.3 Resultados y análisis
+
+| Etapa, `n` = 400 | Secuencial (ms) | Paralela (ms) | Speedup |
+|---|---|---|---|
+| `huellas` / `huellasPar` | 16.15 | 13.01 | 1.24 |
+| `similitudes` / `similitudesPar` (parejas candidatas) | 34.68 | 12.78 | 2.71 |
+
+`huellasPar` gana poco porque parte el corpus una sola vez: hay como mucho 2
+tareas, así que su speedup no puede pasar de 2, sin importar cuántos núcleos
+haya. `similitudesPar` divide recursivamente, pero sobre las 3109 candidatas y
+con corte 1000 solo forma 4 tareas.
+
+El efecto del corte se ve en la Tabla 4 de la Parte B. En la solución directa,
+donde hay 79800 parejas, los cortes de 1 a 1000 quedan entre 115.0 y 120.4 ms.
+Con cortes mayores quedan pocas tareas y el tiempo sube hasta 665.0 ms con un
+corte de 100000, que es resolver todo en secuencia.
+
+### A.4 Ley de Amdahl
+
+Si una fracción $s$ del tiempo no se reparte, con $N$ núcleos
+
+```math
+S(N) = \frac{1}{s + \dfrac{1 - s}{N}}, \qquad \lim_{N \to \infty} S(N) = \frac{1}{s}.
+```
+
+La aplicación a la solución con índice completa, con la fracción medida, está
+en la sección 4.2 de la Parte B.
 
 ## Parte B: índice invertido y detectores en paralelo
 

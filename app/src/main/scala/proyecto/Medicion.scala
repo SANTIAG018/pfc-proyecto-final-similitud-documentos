@@ -11,9 +11,9 @@ import SimilitudPar._
  * Se corre desde el IDE (botón de ejecutar junto a `main`) y recibe, todos
  * opcionales y en este orden: t, v, k, corte, corridas.
  *
- *   t         palabras por documento                 (por defecto 200)
- *   v         tamaño del vocabulario                 (por defecto 100)
- *   k         palabras por fragmento                 (por defecto 3)
+ *   t         palabras por documento                 (por defecto 500)
+ *   v         tamaño del vocabulario                 (por defecto 40)
+ *   k         palabras por fragmento                 (por defecto 4)
  *   corte     tamaño por debajo del cual no se parte (por defecto 1000)
  *   corridas  corridas medidas de cada punto         (por defecto 15)
  *
@@ -55,9 +55,9 @@ object Medicion {
     def arg(i: Int, porDefecto: Int): Int =
       if (args.length > i) args(i).toInt else porDefecto
 
-    val t = arg(0, 200)
-    val v = arg(1, 100)
-    val k = arg(2, 3)
+    val t = arg(0, 500)
+    val v = arg(1, 40)
+    val k = arg(2, 4)
     val corte = arg(3, 1000)
     val corridas = arg(4, 15)
     val umbral = 0.2
@@ -123,6 +123,22 @@ object Medicion {
         detectarConIndicePar(c, k, umbral, p, corte)
       println("| " + n + " | " + f1(s) + " | " + f1(pa) + " | " +
         f1(ahorro(s, pa)) + " | " + f2(s / pa) + " | " + iguales + " |")
+    }
+
+    println("\n## Tabla 6: cada etapa, secuencial y paralela, según n\n")
+    println("| Docs `n` | huellas | huellasPar | similitudes | similitudesPar | " +
+      "indiceInvertido | indiceInvertidoPar |")
+    println("|---|---|---|---|---|---|---|")
+    tamanos.foreach { n =>
+      val c = corpora(n)
+      val h = huellas(c, k)
+      val ps = parejas(n)
+      println("| " + n + " | " + f2(medir(huellas(c, k), corridas)) + " | " +
+        f2(medir(huellasPar(c, k), corridas)) + " | " +
+        f2(medir(similitudes(h, ps), corridas)) + " | " +
+        f2(medir(similitudesPar(h, ps, corte), corridas)) + " | " +
+        f2(medir(indiceInvertido(h), corridas)) + " | " +
+        f2(medir(indiceInvertidoPar(h), corridas)) + " |")
     }
 
     println("\n## Tabla 4: efecto del corte, con n = " + tamanos.last + "\n")

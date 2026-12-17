@@ -626,3 +626,19 @@ Dos propiedades de esta pila:
 `hasta - desde > base >= 1` entonces `hasta - desde >= 2`, y `medio` queda
 estrictamente entre `desde` y `hasta`, así que los dos rangos nuevos son más
 pequeños que el original. Con un rango de 16 o menos se llega al caso base.
+
+### 2.6 La pila paso a paso
+
+Con la misma traza de la sección 2.2 (`base = 1`, solo para la explicación, y
+4 huellas). Se muestra la pila del hilo principal (cima primero) en una
+ejecución en la que las ramas derechas las toman otros hilos:
+
+| Paso | Qué pasa | Pila del hilo principal |
+|---|---|---|
+| 1 | Se llama `construir(0, 4)`. Se parte; `construir(2, 4)` va al pool. | `construir(0,4)` |
+| 2 | Llama a `construir(0, 2)`. Se parte; `construir(1, 2)` va al pool. | `construir(0,2)`, `construir(0,4)` |
+| 3 | Llama a `construir(0, 1)`: caso base. | `construir(0,1)`, `construir(0,2)`, `construir(0,4)` |
+| 4 | `construir(0, 1)` devuelve `g -> {0}` y sale. | `construir(0,2)`, `construir(0,4)` |
+| 5 | `join` de `construir(1, 2)`, que devuelve `h -> {1}`. Se fusiona y sale. | `construir(0,4)` |
+| 6 | `join` de `construir(2, 4)`, que en su hilo devuelve `g -> {2}, h -> {2, 3}`. | `construir(0,4)` |
+| 7 | Se fusionan las dos mitades: `g -> {0, 2}, h -> {1, 2, 3}`. Devuelve y sale. | vacía |
